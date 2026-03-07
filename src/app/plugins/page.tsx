@@ -18,20 +18,20 @@ const defaultPlugins: Plugin[] = [
   {
     id: 'paper-search',
     name: 'Paper Search',
-    description: 'Search research papers from IEEE, arXiv, Semantic Scholar',
+    description: 'Search research papers from IEEE, Google Scholar',
     version: '1.0.0',
     enabled: true,
     icon: '📚',
     hasPage: true,
   },
   {
-    id: 'summarizer',
-    name: 'Summarizer',
-    description: 'Generate AI-powered summaries of research papers',
+    id: 'pdf-summarize',
+    name: 'PDF Summarize',
+    description: 'Upload PDF and generate AI summary with DeepSeek',
     version: '1.0.0',
-    enabled: false,
+    enabled: true,
     icon: '📝',
-    hasPage: false,
+    hasPage: true,
   },
   {
     id: 'library',
@@ -40,15 +40,6 @@ const defaultPlugins: Plugin[] = [
     version: '1.0.0',
     enabled: false,
     icon: '📂',
-    hasPage: false,
-  },
-  {
-    id: 'research-assistant',
-    name: 'Research Assistant',
-    description: 'AI-powered research analysis and insights',
-    version: '1.0.0',
-    enabled: false,
-    icon: '🔍',
     hasPage: false,
   },
 ];
@@ -66,6 +57,8 @@ export default function PluginsPage() {
   const runPlugin = (id: string) => {
     if (id === 'paper-search') {
       router.push('/plugins/paper-search');
+    } else if (id === 'pdf-summarize') {
+      router.push('/plugins/pdf-summarize');
     } else {
       alert('This plugin is not yet available');
     }

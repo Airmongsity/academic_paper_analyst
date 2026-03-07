@@ -1,26 +1,4 @@
 import { NextResponse } from 'next/server';
-import fs from 'fs';
-import path from 'path';
-
-const DATA_DIR = path.join(process.cwd(), 'data');
-const COOKIES_FILE = path.join(DATA_DIR, 'ieee-cookies.json');
-
-function getCookieString(): string | null {
-  if (!fs.existsSync(COOKIES_FILE)) {
-    return null;
-  }
-  try {
-    const fileContent = fs.readFileSync(COOKIES_FILE, 'utf-8');
-    const storedData = JSON.parse(fileContent);
-    const cookies = storedData.cookies;
-    if (Array.isArray(cookies)) {
-      return cookies.map((cookie: any) => `${cookie.name}=${cookie.value}`).join('; ');
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -30,72 +8,54 @@ export async function GET(request: Request) {
     return NextResponse.json({ success: false, error: 'Search query is required.' }, { status: 400 });
   }
 
-  const cookieString = getCookieString();
-  if (!cookieString) {
-    return NextResponse.json({ success: false, error: 'You are not logged in. Please log in first.' }, { status: 401 });
+  const apiKey = process.env.IEEE_API_KEY;
+  
+  if (!apiKey || apiKey === 'your_api_key_here') {
+    return NextResponse.json({ success: false, error: 'IEEE API key not configured. Please set IEEE_API_KEY in .env.local' }, { status: 401 });
   }
 
-  const searchUrl = 'https://ieeexplore.ieee.org/rest/search';
+  const ieeeUrl = `https://ieeexploreapi.ieee.org/api/v1/search/articles?apikey=${encodeURIComponent(apiKey)}&max_records=10&article_number=&abstract=&start_year=&end_year=&publisher_id=&sort_field=relevance&sort_order=desc`;
+
   const requestBody = {
-    action: 'search',
-    rows: '10',
-    highlight: true,
-    sortField: 'relevance',
-    matchNumbers: true,
-    imageType: true,
-    queryText: query,
+    query: query,
+    max_records: 10,
+    sort_field: "relevance",
+    sort_order: "desc"
   };
 
   try {
-    const response = await fetch(searchUrl, {
+    const response = await fetch(ieeeUrl, {
       method: 'POST',
       headers: {
-        'Cookie': cookieString,
         'Content-Type': 'application/json',
-        'Accept': 'application/json, text/plain, */*',
-        'Referer': 'https://ieeexplore.ieee.org/',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+        'Accept': 'application/json'
       },
       body: JSON.stringify(requestBody),
     });
 
     if (!response.ok) {
-        const errorText = await response.text();
-        console.error(`IEEE search failed with status: ${response.status}`, errorText);
-        return NextResponse.json({ success: false, error: `Search failed: Server responded with status ${response.status}.` }, { status: response.status });
+      const errorText = await response.text();
+      console.error(`IEEE API failed with status: ${response.status}`, errorText);
+      return NextResponse.json({ success: false, error: `API request failed: ${response.status}` }, { status: response.status });
     }
 
-    const responseText = await response.text();
-    let json;
-
-    try {
-      json = JSON.parse(responseText);
-    } catch (e) {
-      console.error('IEEE search did not return valid JSON. Response text:', responseText);
-      if (responseText.toLowerCase().includes('sign in') || responseText.toLowerCase().includes('login')) {
-        return NextResponse.json({ success: false, error: 'Search failed. Your session may have expired. Please log in again.' }, { status: 401 });
-      }
-      return NextResponse.json({ success: false, error: 'Could not parse search results from IEEE.' }, { status: 500 });
-    }
-
-    const results = (json.records || []).map((record: any) => {
-      const articleNumber = record.articleNumber;
-      // Provide the /document/ URL for the frontend to link to directly.
-      const documentUrl = articleNumber ? `/document/${articleNumber}/` : null;
-
+    const json = await response.json();
+    
+    const results = (json.articles || []).map((article: any) => {
       return {
-        title: record.articleTitle || record.title || '',
-        authors: record.authors?.map((a: any) => a.preferredName || a.name).join(', ') || '',
-        year: parseInt(record.publicationYear) || new Date().getFullYear(),
-        abstract: record.abstract || '',
-        pdfUrl: documentUrl,
+        title: article.title || '',
+        authors: article.authors?.map((a: any) => a.full_name || a.name).join(', ') || '',
+        year: parseInt(article.year) || new Date().getFullYear(),
+        abstract: article.abstract || '',
+        pdfUrl: article.article_url ? `/document/${article.article_number}/` : null,
+        doi: article.doi || '',
       };
-    }).filter((result: any) => result.pdfUrl);
+    });
 
     return NextResponse.json({ success: true, results });
 
   } catch (err: unknown) {
-    console.error('An unexpected error occurred during IEEE search:', err);
-    return NextResponse.json({ success: false, error: 'An unexpected error occurred during search.' }, { status: 500 });
+    console.error('IEEE API error:', err);
+    return NextResponse.json({ success: false, error: 'An unexpected error occurred.' }, { status: 500 });
   }
 }
