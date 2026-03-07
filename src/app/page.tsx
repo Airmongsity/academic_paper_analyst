@@ -1,66 +1,54 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+'use client';
+
+import { useState } from 'react';
+import { Sidebar } from '@/components/Sidebar';
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>To get started, edit the page.tsx file.</h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+    <div className="app-layout">
+      <Sidebar />
+      <main className="main-content">
+        <header className="page-header">
+          <h2 className="page-title">Dashboard</h2>
+        </header>
+        <div className="page-content">
+          <DashboardContent />
         </div>
       </main>
+    </div>
+  );
+}
+
+function DashboardContent() {
+  return (
+    <div className="dashboard-grid">
+      <div className="card">
+        <div className="card-icon">📚</div>
+        <h3>Paper Search</h3>
+        <p>Search and discover research papers from IEEE, arXiv, Semantic Scholar</p>
+        <span className="card-action">Coming soon →</span>
+      </div>
+      
+      <div className="card">
+        <div className="card-icon">📝</div>
+        <h3>Summarizer</h3>
+        <p>Generate concise summaries of research papers</p>
+        <span className="card-action">Coming soon →</span>
+      </div>
+      
+      <div className="card">
+        <div className="card-icon">📂</div>
+        <h3>Library</h3>
+        <p>Manage your personal collection of papers</p>
+        <span className="card-action">Coming soon →</span>
+      </div>
+      
+      <div className="card">
+        <div className="card-icon">🔍</div>
+        <h3>Research Assistant</h3>
+        <p>AI-powered research assistance and analysis</p>
+        <span className="card-action">Coming soon →</span>
+      </div>
     </div>
   );
 }
